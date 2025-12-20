@@ -4,7 +4,10 @@ import TransactionCard from './components/TransactionCard'
 import WalletSelector from './components/WalletSelector'
 import Link from 'next/link'
 import clsx from 'clsx'
-import { Wallet as WalletIcon, Inbox } from 'lucide-react'
+import { Wallet as WalletIcon, Inbox, LogOut } from 'lucide-react'
+import { createClient } from '../utils/supabase/server'
+import { redirect } from 'next/navigation'
+
 
 // Fetch logic
 async function getWallets() {
@@ -108,6 +111,13 @@ function enrichTransactions(rawTxs: any[]): UnifiedTransaction[] {
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ wallet?: string }> }) {
+  const supabase = await createClient()
+  const { data: { user }, error } = await supabase.auth.getUser()
+
+  if (error || !user) {
+    redirect('/login')
+  }
+
   const { wallet } = await searchParams
   const selectedWalletId = wallet
   const wallets = await getWallets()
@@ -127,6 +137,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           <div className="flex items-center gap-3 mb-6">
             <WalletIcon className="w-8 h-8" />
             <h1 className="text-xl font-bold">仮想通貨ポートフォリオ</h1>
+          </div>
+
+          <div className="flex justify-between items-center mb-4 text-sm text-blue-100">
+            <span>{user.email}</span>
+            <form action="/auth/signout" method="post">
+              <button className="flex items-center gap-1 hover:text-white transition-colors">
+                <LogOut className="w-4 h-4" />
+                Sign out
+              </button>
+            </form>
           </div>
 
           <WalletSelector wallets={wallets} selectedId={selectedWalletId} />
