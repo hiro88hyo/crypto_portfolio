@@ -22,7 +22,7 @@ export default function TransactionCard({ tx }: { tx: UnifiedTransaction }) {
     const statusColor = "text-green-600" // Assuming confirmed for now as per schema
 
     return (
-        <Link href={`/transactions/${tx.id}`} className="block mb-3">
+        <Link href={`/transactions/${tx.id}`} className="block mb-3" prefetch={false}>
             <div className="bg-card text-card-foreground border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 flex-1">
