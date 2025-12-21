@@ -20,7 +20,10 @@ async function getWallets() {
   return (data as Wallet[]) || []
 }
 
-async function getTransactions(walletId?: string) {
+async function getTransactions(walletId?: string, page: number = 1, limit: number = 25) {
+  const from = (page - 1) * limit
+  const to = from + limit - 1
+
   let query = supabase
     .from('transactions')
     .select(`
@@ -31,9 +34,9 @@ async function getTransactions(walletId?: string) {
         asset:assets(*),
         wallet:wallets(*)
       )
-    `)
+    `, { count: 'exact' })
     .order('executed_at', { ascending: false })
-    .limit(50)
+    .range(from, to)
 
   if (walletId) {
     query = supabase.from('transactions').select(`
@@ -44,18 +47,18 @@ async function getTransactions(walletId?: string) {
         asset:assets(*),
         wallet:wallets(*)
       )
-    `)
+    `, { count: 'exact' })
       .eq('entries.wallet_id', walletId)
       .order('executed_at', { ascending: false })
-      .limit(50)
+      .range(from, to)
   }
 
-  const { data, error } = await query
+  const { data, count, error } = await query
   if (error) {
     console.error('Error fetching transactions', error)
-    return []
+    return { transactions: [], count: 0 }
   }
-  return (data as any[]) || []
+  return { transactions: (data as any[]) || [], count: count || 0 }
 }
 
 // Summary Generation Logic
@@ -110,7 +113,7 @@ function enrichTransactions(rawTxs: any[]): UnifiedTransaction[] {
   })
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ wallet?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ wallet?: string, page?: string }> }) {
   const supabase = await createClient()
   const { data: { user }, error } = await supabase.auth.getUser()
 
@@ -118,11 +121,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
     redirect('/login')
   }
 
-  const { wallet } = await searchParams
+  const { wallet, page } = await searchParams
   const selectedWalletId = wallet
+  const currentPage = Number(page) || 1
+  const ITEMS_PER_PAGE = 25
+
   const wallets = await getWallets()
-  const rawTransactions = await getTransactions(selectedWalletId)
+  const { transactions: rawTransactions, count } = await getTransactions(selectedWalletId, currentPage, ITEMS_PER_PAGE)
   const transactions = enrichTransactions(rawTransactions)
+  const totalPages = Math.ceil((count || 0) / ITEMS_PER_PAGE)
 
   const getWalletName = () => {
     if (!selectedWalletId || selectedWalletId === "all") return "すべてのウォレット"
@@ -159,7 +166,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
           <div className="px-4 py-6">
             <h2 className="text-gray-900 font-bold text-lg">トランザクション履歴</h2>
             <p className="text-sm text-gray-500 mt-1">
-              {getWalletName()} · {transactions.length}件
+              {getWalletName()}
             </p>
           </div>
 
@@ -169,6 +176,43 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
                 {transactions.map((tx) => (
                   <TransactionCard key={tx.id} tx={tx} />
                 ))}
+
+                {/* Pagination Controls */}
+                <div className="flex justify-center items-center gap-4 py-4 pt-6">
+                  {currentPage > 1 ? (
+                    <Link
+                      href={{
+                        query: { ...await searchParams, page: currentPage - 1 }
+                      }}
+                      className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      前のページ
+                    </Link>
+                  ) : (
+                    <button disabled className="px-4 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+                      前のページ
+                    </button>
+                  )}
+
+                  <span className="text-sm text-gray-600">
+                    {currentPage} / {totalPages || 1}
+                  </span>
+
+                  {currentPage < totalPages ? (
+                    <Link
+                      href={{
+                        query: { ...await searchParams, page: currentPage + 1 }
+                      }}
+                      className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      次のページ
+                    </Link>
+                  ) : (
+                    <button disabled className="px-4 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+                      次のページ
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-gray-400">
