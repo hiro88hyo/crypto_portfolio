@@ -6,6 +6,7 @@ from .providers.ethereum import EthereumProvider
 from .providers.polygon import PolygonProvider
 from .providers.avalanche import AvalancheProvider
 from .providers.bsc import BSCProvider
+from .providers.arbitrum import ArbitrumProvider
 
 # Load environment variables (from .env if exists)
 load_dotenv()
@@ -21,6 +22,8 @@ class CryptoClient:
             self.provider = AvalancheProvider()
         elif chain.lower() == ChainType.BSC:
             self.provider = BSCProvider()
+        elif chain.lower() == ChainType.ARBITRUM:
+            self.provider = ArbitrumProvider()
         else:
             raise ValueError(f"Unsupported chain: {chain}")
 

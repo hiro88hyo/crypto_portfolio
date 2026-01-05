@@ -51,7 +51,7 @@ class EVMProvider(ChainProvider):
         
         normalized_value = value / Decimal(10 ** decimals)
         
-        symbol = tx_data.get('tokenSymbol', 'ETH' if self.chain_type == ChainType.ETHEREUM else 'POL') # Default to native
+        symbol = tx_data.get('tokenSymbol', 'ETH' if self.chain_type in [ChainType.ETHEREUM, ChainType.ARBITRUM] else 'POL') # Default to native
         if self.chain_type == ChainType.POLYGON and not is_token:
             symbol = "POL"
         elif self.chain_type == ChainType.AVALANCHE and not is_token:
@@ -443,6 +443,8 @@ class EVMProvider(ChainProvider):
             symbol = "AVAX"
         elif self.chain_type == ChainType.BSC:
             symbol = "BNB"
+        elif self.chain_type == ChainType.ARBITRUM:
+            symbol = "ETH"
             
         return Transaction(
             txid=txid,

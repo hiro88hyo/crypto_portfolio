@@ -9,6 +9,7 @@ class ChainType(str, Enum):
     POLYGON = "polygon"
     AVALANCHE = "avalanche"
     BSC = "bsc"
+    ARBITRUM = "arbitrum"
 
 class TransactionStatus(str, Enum):
     SUCCESS = "success"
