@@ -10,6 +10,7 @@ VALUES
 
   -- EVM系 (Layer 2)
   ('polygon',   'Polygon',           'EVM', 137),
+  ('arbitrum',  'Arbitrum One',      'EVM', 42161),
 
   -- CEX (Centralized Exchange) の例
   ('bitflyer',   'Bitflyer',           'CEX', NULL),
@@ -61,6 +62,7 @@ WITH data (asset_symbol, chain_slug, address, decimals) AS (
     -- 1. ネイティブコイン (Address is NULL)
     ('BTC',   'bitcoin',   NULL, 8),   -- Bitcoinは8桁
     ('ETH',   'ethereum',  NULL, 18),
+    ('ETH',   'arbitrum',  NULL, 18),
     ('MATIC', 'polygon',   NULL, 18),
     ('AVAX',  'avalanche', NULL, 18),
     ('SOL',   'solana',    NULL, 9),   -- Solanaは9桁
@@ -75,7 +77,11 @@ WITH data (asset_symbol, chain_slug, address, decimals) AS (
     ('USDC',  'polygon',   '0x2791bca1f2de4661ed88a30c99a7a9449aa84174', 6), -- USDC.e (Bridged)
     ('JPYC',  'polygon',   '0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29', 18), -- JPYC v2
     ('USDT',  'bsc',       '0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3', 18), -- USDT (BNB)
-    ('USDC',  'bsc',       '0x55d398326f99059fF775485246999027B3197955', 18)  -- USDC (BNB)
+    ('USDT',  'bsc',       '0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3', 18), -- USDT (BNB)
+    ('USDC',  'bsc',       '0x55d398326f99059fF775485246999027B3197955', 18),  -- USDC (BNB)
+
+    -- 4. ステーブルコイン (Arbitrum One)
+    ('USDC',  'arbitrum',  '0xaf88d065e77c8cc2239327c5edb3a432268e5831', 6)
 
     -- 必要に応じてAvalanche上のUSDTなどを追加
     -- ('USDT',  'avalanche', '0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7', 6)

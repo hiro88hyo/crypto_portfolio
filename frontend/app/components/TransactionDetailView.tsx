@@ -10,7 +10,8 @@ function getExplorerUrl(chainSlug: string, txHash: string) {
         'bsc': 'https://bscscan.com/tx/',
         'avalanche': 'https://snowtrace.io/tx/',
         'bitcoin': 'https://mempool.space/tx/',
-        'solana': 'https://solscan.io/tx/'
+        'solana': 'https://solscan.io/tx/',
+        'arbitrum': 'https://arbiscan.io/tx/'
     }
     const base = explorers[chainSlug]
     if (base) return base + txHash
